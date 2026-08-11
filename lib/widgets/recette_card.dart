@@ -25,7 +25,8 @@ class RecetteCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Partie colorée avec l'emoji de la recette.
-            Expanded(
+            AspectRatio(
+              aspectRatio: 16 / 9,
               child: Container(
                 color: Color(recette.couleur),
                 alignment: Alignment.center,
