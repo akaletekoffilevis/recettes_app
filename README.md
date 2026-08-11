@@ -86,7 +86,6 @@ Les tests couvrent :
 
 ## 📸 Captures d'écran
 
-*(Les captures d'écran peuvent être ajoutées dans un dossier `screenshots/` et référencées ici.)*
 
 ## 📄 Licence
 
