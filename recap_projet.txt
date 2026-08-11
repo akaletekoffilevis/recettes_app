@@ -1,0 +1,86 @@
+============================================================
+RECAPITULATIF DU PROJET : RECETTES APP (Flutter)
+============================================================
+
+1. CE QUI A ETE IMPLEMENTE
+------------------------------------------------------------
+
+Application Flutter multi-ecrans sur le theme de la cuisine.
+
+Ecrrans (4 au total) :
+- Accueil (route '/') : liste des recettes, barre de recherche,
+  filtres par categorie (FiltreChip), affichage en liste sur mobile
+  et en grille sur tablette. Bouton "Ajouter" (FloatingActionButton).
+- Detail (route '/detail') : recette passee en parametre via
+  `arguments`. Affiche l'emoji, la duree, la description, les
+  ingredients et les etapes. Sur tablette, mise en page 2 colonnes.
+- Ajout (route '/ajout') : formulaire avec 4 champs valides :
+  nom (obligatoire), categorie (menu deroulant), duree (nombre > 0),
+  ingredients (au moins un). Fermeture en renvoyant la recette creee
+  avec `Navigator.pop(result)`.
+- Reglages (route '/reglages') : bascule theme clair/sombre
+  (SwitchListTile + ThemeMode).
+
+Navigation : routes nommees definies dans la table `routes` de
+MaterialApp (main.dart). Passages de parametres par `arguments`.
+
+Donnees : modele `Recette` dans lib/models/recette.dart et 6
+recettes d'exemple dans lib/data/recettes_data.dart. Aucune donnee
+hardcodee dans les widgets (separation UI / donnees respectee).
+
+Widgets reutilisables (lib/widgets/) :
+- RecetteCard : carte cliquable (emoji, nom, duree).
+- BarreRecherche : champ de recherche avec icone.
+- EtatVide : message quand aucun resultat.
+
+Theme : Material 3, couleur de base orange, ThemeData clair et
+sombre, ThemeMode selon le reglage.
+
+Tests : 11 tests dans test/app_test.dart (affichage accueil,
+recherche, filtre, etat vide, navigation detail + retour,
+validation formulaire vide, ajout valide, duree invalide,
+bascule du theme). flutter analyze : aucune erreur.
+
+2. POINTS SPECIFIQUES A VERIFIER
+------------------------------------------------------------
+
+- La recherche filtre bien par nom ET par categorie (ex. "omelette"
+  ou "plat").
+- Les FiltreChip se separent en : Toutes / Entree / Plat / Dessert /
+  Petit-dejeuner. Verifier que "Toutes" remet toute la liste.
+- Le formulaire : appuyer sur "Enregistrer" sans rien remplir doit
+  afficher 3 messages d'erreur. Une duree non numerique est refusee.
+- L'ajout d'une recette : apres validation, on revient a l'accueil
+  avec le SnackBar "Recette ajoutee avec succes !".
+- Le passage de parametres : ouvrir un detail puis revenir, le bon
+  nom est dans la barre du haut (AppBar).
+- Le theme sombre s'applique a tous les ecrans (l'icone et le texte
+  de l'AppBar restent lisibles).
+- Le responsive : en dessous de 600 px de large -> liste ; au-dessus
+  -> grille (accueil) et 2 colonnes (detail).
+- Le bouton retour (fleche) de l'AppBar fonctionne sur chaque ecran.
+
+3. DIFFICULTES RENCONTREES
+------------------------------------------------------------
+
+- Erreur de layout dans RecetteCard : un widget `Expanded` place dans
+  une `ListView` provoque une erreur ("RenderFlex children have
+  non-zero flex but incoming height constraints are unbounded").
+  Solution : remplacer Expanded par `AspectRatio(16/9)` pour que la
+  carte se dimensionne elle-meme, compatible liste ET grille.
+- Test de navigation : le texte "Pates a la tomate" etait trouve 2
+  fois (carte de l'accueil encore montee en arriere-plan + AppBar du
+  detail). Solution : cibler `find.widgetWithText(AppBar, ...)`.
+- Captures d'ecran pour le README : non generees (dossier screenshots
+  non fourni). Des instructions sont en place dans le README.
+- Le mode "dark" par defaut du systeme n'est pas suivi (le choix est
+  uniquement manuel via le switch des reglages).
+
+4. COMMENT LANCER
+------------------------------------------------------------
+
+  flutter pub get
+  flutter run            # sur un appareil/emulateur connecte
+
+Tests : flutter test    |  Analyse : flutter analyze
+============================================================
