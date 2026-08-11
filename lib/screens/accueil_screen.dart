@@ -52,6 +52,34 @@ class _AccueilScreenState extends State<AccueilScreen> {
     }
   }
 
+  /// Demande confirmation puis supprime la recette (appui long sur la carte).
+  Future<void> _supprimerRecette(Recette recette) async {
+    final confirmation = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Supprimer la recette ?'),
+        content: Text('Voulez-vous vraiment supprimer « ${recette.nom} » ?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Supprimer'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmation == true && mounted) {
+      setState(() => _recettes.remove(recette));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Recette supprimée')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final recettesFiltrees = _recettesFiltrees;
@@ -128,6 +156,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
                                 '/detail',
                                 arguments: recette,
                               ),
+                              onLongPress: () => _supprimerRecette(recette),
                             );
                           },
                         );
@@ -146,6 +175,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
                                 '/detail',
                                 arguments: recette,
                               ),
+                              onLongPress: () => _supprimerRecette(recette),
                             ),
                           );
                         },

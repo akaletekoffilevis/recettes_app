@@ -11,7 +11,15 @@ class RecetteCard extends StatelessWidget {
   /// Action appelée quand on tape sur la carte.
   final VoidCallback onTap;
 
-  const RecetteCard({super.key, required this.recette, required this.onTap});
+  /// Action appelée quand on appuie longtemps sur la carte.
+  final VoidCallback? onLongPress;
+
+  const RecetteCard({
+    super.key,
+    required this.recette,
+    required this.onTap,
+    this.onLongPress,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +29,7 @@ class RecetteCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

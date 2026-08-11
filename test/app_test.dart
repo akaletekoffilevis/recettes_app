@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:recettes_app/main.dart';
 
 void main() {
   /// Lance l'application avant chaque test.
   Future<void> lancerApplication(WidgetTester tester) async {
+    // Simule une mémoire partagée vide (pour la sauvegarde du thème).
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const RecettesApp());
     await tester.pumpAndSettle();
   }
@@ -123,6 +126,35 @@ void main() {
       await tester.pump();
 
       expect(find.text('La durée doit être un nombre'), findsOneWidget);
+    });
+  });
+
+  group('Suppression', () {
+    testWidgets('supprime une recette après confirmation', (tester) async {
+      await lancerApplication(tester);
+
+      // Appui long sur la carte de la recette.
+      await tester.longPress(find.text('Pâtes à la tomate'));
+      await tester.pumpAndSettle();
+
+      // La boîte de confirmation s'affiche, on confirme.
+      expect(find.text('Supprimer la recette ?'), findsOneWidget);
+      await tester.tap(find.text('Supprimer'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Pâtes à la tomate'), findsNothing);
+      expect(find.text('Recette supprimée'), findsOneWidget);
+    });
+
+    testWidgets('ne supprime pas la recette si on annule', (tester) async {
+      await lancerApplication(tester);
+
+      await tester.longPress(find.text('Pâtes à la tomate'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Annuler'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Pâtes à la tomate'), findsOneWidget);
     });
   });
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'models/recette.dart';
 import 'screens/accueil_screen.dart';
@@ -7,13 +8,20 @@ import 'screens/detail_screen.dart';
 import 'screens/reglages_screen.dart';
 
 /// Point d'entrée de l'application.
-void main() {
-  runApp(const RecettesApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Recharge le choix de thème sauvegardé sur l'appareil.
+  final preferences = await SharedPreferences.getInstance();
+  final modeSombre = preferences.getBool('modeSombre') ?? false;
+  runApp(RecettesApp(modeSombreInitial: modeSombre));
 }
 
 /// Widget racine : gère le thème clair/sombre et les routes nommées.
 class RecettesApp extends StatefulWidget {
-  const RecettesApp({super.key});
+  /// Thème au démarrage (rechargé depuis la sauvegarde).
+  final bool modeSombreInitial;
+
+  const RecettesApp({super.key, this.modeSombreInitial = false});
 
   @override
   State<RecettesApp> createState() => _RecettesAppState();
@@ -21,7 +29,21 @@ class RecettesApp extends StatefulWidget {
 
 class _RecettesAppState extends State<RecettesApp> {
   /// C'est un simple booléen qui indique si le thème sombre est actif.
-  bool _modeSombre = false;
+  late bool _modeSombre;
+
+  @override
+  void initState() {
+    super.initState();
+    _modeSombre = widget.modeSombreInitial;
+  }
+
+  /// Change le thème et sauvegarde le choix pour la prochaine ouverture.
+  void _changerTheme(bool valeur) {
+    setState(() => _modeSombre = valeur);
+    SharedPreferences.getInstance().then(
+      (preferences) => preferences.setBool('modeSombre', valeur),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,8 +75,7 @@ class _RecettesAppState extends State<RecettesApp> {
         '/ajout': (context) => const AjoutScreen(),
         '/reglages': (context) => ReglagesScreen(
               modeSombre: _modeSombre,
-              onChangementTheme: (valeur) =>
-                  setState(() => _modeSombre = valeur),
+              onChangementTheme: _changerTheme,
             ),
       },
     );
