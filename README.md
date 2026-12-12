@@ -106,3 +106,7 @@ Les tests couvrent :
 ## 📄 Licence
 
 Projet d'apprentissage personnel.
+
+## Licence
+
+DistribuÃ© sous licence **MIT**. Voir le fichier [LICENSE](LICENSE).
